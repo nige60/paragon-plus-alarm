@@ -1,0 +1,88 @@
+substitutions:
+  device_name: paragon-plus-alarm
+  wifi_ssid: "Nigels-fiber"
+  wifi_password: "MBPN78H83P"
+
+esphome:
+  name: ${device_name}
+
+esp8266:
+  board: nodemcuv2
+
+# Enable logging but disable serial logging to free up RX/TX if you ever need them
+logger:
+  baud_rate: 0 
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: ${wifi_ssid}
+  password: ${wifi_password}
+  ap:
+    ssid: "Paragon-Alarm-Fallback-Hotspot"
+
+captive_portal:
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO5 # D1
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Paragon Zone 1 - Entry Exit"
+    device_class: door
+
+  - platform: gpio
+    pin:
+      number: GPIO4 # D2
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Paragon Zone 2 - Kitchen"
+    device_class: motion
+
+  - platform: gpio
+    pin:
+      number: GPIO14 # D5
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Paragon Zone 3 - Hallway"
+    device_class: motion
+
+  - platform: gpio
+    pin:
+      number: GPIO12 # D6
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Paragon Zone 4 - Living Room"
+    device_class: motion
+
+  - platform: gpio
+    pin:
+      number: GPIO13 # D7
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Paragon Zone 5 - Garage"
+    device_class: door
+
+  # FIXED: Moved from unsafe GPIO15 to safe GPIO2 (D4). 
+  # Note: The built-in LED on D4 will blink when this zone changes state.
+  - platform: gpio
+    pin:
+      number: GPIO2 # D4
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Paragon Zone 6 - Spare/Window"
+    device_class: window
+
+  # FIXED: Moved from RX pin to GPIO0 (D3).
+  # Note: Ensure your tamper circuit is NOT pulling this pin LOW when you power on the board, or it will enter flashing mode.
+  - platform: gpio
+    pin:
+      number: GPIO0 # D3
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Paragon Global Tamper"
+    device_class: safety
